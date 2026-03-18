@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Students – EduSpace LMS</title>
+
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+
+<!-- TOPBAR -->
+
+<header class="navbar">
+
+<div class="nav-left">
+
+<div class="menu-icon">☰</div>
+
+<div class="logo-text">🎓 EduSpace</div>
+
+</div>
+
+<div class="nav-right">
+
+<div class="avatar">AJ</div>
+
+<span>Alex Johnson</span>
+
+</div>
+
+</header>
+
+
+
+<!-- MAIN CONTAINER -->
+
+<div class="container">
+
+
+<!-- PAGE TITLE -->
+
+<h2 class="section-title">Students</h2>
+
+<p>Manage enrolled students — add or remove students below.</p>
+
+
+
+<!-- SUCCESS MESSAGE -->
+
+<div th:if="${success}" class="announcement-item">
+
+<strong>Success:</strong>
+
+<span th:text="${success}"></span>
+
+</div>
+
+
+
+<!-- ERROR MESSAGE -->
+
+<div th:if="${error}" class="announcement-item">
+
+<strong>Error:</strong>
+
+<span th:text="${error}"></span>
+
+</div>
+
+
+
+<!-- ADD STUDENT FORM -->
+
+<div class="form-card">
+
+<h3 class="section-title">Add New Student</h3>
+
+<form th:action="@{/students}" method="post" th:object="${newStudent}">
+
+<div class="form-group">
+
+<label>Name</label>
+
+<input type="text" th:field="*{name}" class="form-control" placeholder="Student name" required>
+
+</div>
+
+
+<div class="form-group">
+
+<label>Course</label>
+
+<input type="text" th:field="*{course}" class="form-control" placeholder="Course name" required>
+
+</div>
+
+
+<div class="form-group">
+
+<label>Email</label>
+
+<input type="email" th:field="*{email}" class="form-control" placeholder="student@email.com">
+
+</div>
+
+
+<button type="submit" class="btn-primary">Add Student</button>
+
+</form>
+
+</div>
+
+
+
+<br><br>
+
+
+
+<!-- STUDENT TABLE -->
+
+<h3 class="section-title">Student List</h3>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+
+<th>Course</th>
+
+<th>Email</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+
+<tr th:if="${students.empty}">
+
+<td colspan="4" style="text-align:center">
+
+No students available
+
+</td>
+
+</tr>
+
+
+<tr th:each="s : ${students}">
+
+<td>
+
+<div style="display:flex; align-items:center; gap:10px;">
+
+<div class="avatar" th:text="${s.avatarInitials}">AB</div>
+
+<span th:text="${s.name}"></span>
+
+</div>
+
+</td>
+
+<td th:text="${s.course}"></td>
+
+<td th:text="${s.email} ?: '—'"></td>
+
+<td>
+
+<form th:action="@{/students/delete/{id}(id=${s.id})}" method="post">
+
+<button type="submit" class="btn-primary">Remove</button>
+
+</form>
+
+</td>
+
+</tr>
+
+
+</tbody>
+
+</table>
+
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-LmsApplication<lms-full>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.lms.LmsApplication",
+            "projectName": "lms-full",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

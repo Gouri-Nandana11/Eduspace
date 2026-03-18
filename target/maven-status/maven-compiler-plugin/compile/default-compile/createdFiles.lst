@@ -1,0 +1,6 @@
+com\lms\controller\LmsController.class
+com\lms\LmsApplication.class
+com\lms\model\ClassRoom.class
+com\lms\model\Announcement.class
+com\lms\service\LmsService.class
+com\lms\model\Student.class

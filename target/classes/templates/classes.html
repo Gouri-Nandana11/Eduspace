@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Classes – EduSpace LMS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="logo-text">EduSpace</div>
+      <div class="logo-sub">Learning Management</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user">
+    <div class="avatar avatar-sm" style="background:#E65100;">AJ</div>
+    <div>
+      <div class="user-name">Alex Johnson</div>
+      <div class="user-role">Student</div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <a th:href="@{/dashboard}"     class="sidebar-link"><span class="nav-icon">⊞</span> Dashboard</a>
+  <a th:href="@{/students}"      class="sidebar-link"><span class="nav-icon">👥</span> Students</a>
+  <a th:href="@{/announcements}" class="sidebar-link"><span class="nav-icon">📢</span> Announcements</a>
+  <a th:href="@{/classes}"       class="sidebar-link active"><span class="nav-icon">🏫</span> Classes</a>
+</aside>
+
+<main class="main">
+
+  <div class="page-header">
+    <h1>Classes</h1>
+    <p>Browse available classes and join using a class code.</p>
+  </div>
+
+  <!-- Flash messages -->
+  <div th:if="${success}" class="alert alert-success">
+    <span th:text="${success}"></span>
+  </div>
+  <div th:if="${error}" class="alert alert-error">
+    <span th:text="${error}"></span>
+  </div>
+
+  <!-- Join by code -->
+  <div class="join-box">
+    <h2>🔑 Join a Class</h2>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
+      Enter the class code given by your teacher.
+    </p>
+    <form th:action="@{/classes/join}" method="post">
+      <div class="form-row" style="align-items:center;">
+        <div class="form-group">
+          <input type="text" name="classCode"
+                 class="form-control" placeholder="Enter code e.g. MAT-7X2K"
+                 style="text-transform:uppercase; letter-spacing:1px;"
+                 required/>
+        </div>
+        <div class="form-group" style="max-width:130px; flex:none;">
+          <button type="submit" class="btn btn-primary">Join Class</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Available classes grid -->
+  <div class="section-label">All Available Classes</div>
+  <div class="join-grid">
+    <div th:each="cls : ${classes}" class="join-card">
+      <div class="join-card-top">
+        <div style="font-size:36px;" th:text="${cls.emoji}"></div>
+        <div class="join-card-info">
+          <h3 th:text="${cls.name}"></h3>
+          <p th:text="${cls.teacher}"></p>
+          <p th:text="${cls.section}" style="margin-top:2px;"></p>
+        </div>
+      </div>
+      <div class="join-card-bottom">
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">Class Code</div>
+          <span class="class-code-pill" th:text="${cls.classCode}"></span>
+        </div>
+        <div>
+          <div th:if="${cls.joined}" class="joined-badge">✓ Joined</div>
+          <form th:unless="${cls.joined}" th:action="@{/classes/join}" method="post">
+            <input type="hidden" name="classCode" th:value="${cls.classCode}"/>
+            <button type="submit" class="btn btn-primary btn-sm">Join</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code reference table -->
+  <div class="section-label">Quick Reference — Class Codes</div>
+  <div class="card">
+    <div class="card-body" style="padding:0;">
+      <table class="student-table">
+        <thead>
+          <tr>
+            <th style="padding-left:24px;">Class</th>
+            <th>Teacher</th>
+            <th>Code</th>
+            <th>Students</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="cls : ${classes}">
+            <td style="padding-left:24px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+                            justify-content:center;font-size:16px;"
+                     th:style="'background:' + ${cls.colorHex} + '22;'">
+                  <span th:text="${cls.emoji}"></span>
+                </div>
+                <span style="font-weight:600;" th:text="${cls.name}"></span>
+              </div>
+            </td>
+            <td style="color:var(--muted); font-size:13px;" th:text="${cls.teacher}"></td>
+            <td>
+              <span class="class-code-pill" th:text="${cls.classCode}"></span>
+            </td>
+            <td style="font-size:13px;" th:text="${cls.totalStudents} + ' students'"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

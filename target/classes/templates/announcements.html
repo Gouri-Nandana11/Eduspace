@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Announcements – EduSpace LMS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="logo-text">EduSpace</div>
+      <div class="logo-sub">Learning Management</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user">
+    <div class="avatar avatar-sm" style="background:#E65100;">AJ</div>
+    <div>
+      <div class="user-name">Alex Johnson</div>
+      <div class="user-role">Student</div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <a th:href="@{/dashboard}"     class="sidebar-link"><span class="nav-icon">⊞</span> Dashboard</a>
+  <a th:href="@{/students}"      class="sidebar-link"><span class="nav-icon">👥</span> Students</a>
+  <a th:href="@{/announcements}" class="sidebar-link active"><span class="nav-icon">📢</span> Announcements</a>
+  <a th:href="@{/classes}"       class="sidebar-link"><span class="nav-icon">🏫</span> Classes</a>
+</aside>
+
+<main class="main">
+
+  <div class="page-header">
+    <h1>Announcements</h1>
+    <p>Latest updates from all your classes.</p>
+  </div>
+
+  <!-- Announcement cards -->
+  <div th:if="${announcements.empty}"
+       style="text-align:center; padding:60px; color:var(--muted);">
+    <div style="font-size:48px; margin-bottom:12px;">📢</div>
+    <p>No announcements yet.</p>
+  </div>
+
+  <div th:each="ann, stat : ${announcements}"
+       class="announcement-card"
+       th:style="'border-left-color:' + ${ann.colorHex} + '; animation-delay:' + ${stat.index * 60} + 'ms'">
+    <div class="announcement-header">
+      <div class="avatar avatar-md"
+           th:style="'background:' + ${ann.colorHex}"
+           th:text="${ann.teacherInitials}"></div>
+      <div class="announcement-meta">
+        <div>
+          <span class="announcement-author" th:text="${ann.teacher}"></span>
+          <span class="announcement-class-badge"
+                th:style="'background:' + ${ann.colorHex} + '22; color:' + ${ann.colorHex}"
+                th:text="${ann.className}"></span>
+        </div>
+        <div class="announcement-date" th:text="${ann.date}"></div>
+      </div>
+    </div>
+    <div class="announcement-body" th:text="${ann.message}"></div>
+  </div>
+
+</main>
+</body>
+</html>

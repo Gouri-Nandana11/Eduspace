@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>EduSpace LMS Dashboard</title>
+
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+<div class="nav-left">
+
+<div class="menu-icon">☰</div>
+
+<a href="#" class="logo-text">
+🎓 EduSpace
+</a>
+
+</div>
+
+<div class="nav-right">
+
+<a th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+
+<a th:href="@{/students}" class="nav-link">Students</a>
+
+<a th:href="@{/classes}" class="nav-link">Classes</a>
+
+<a th:href="@{/announcements}" class="nav-link">Announcements</a>
+
+</div>
+
+</header>
+
+
+<!-- MAIN CONTAINER -->
+
+<div class="container">
+
+
+<!-- GREETING -->
+
+<h2 class="section-title">Welcome back, Alex 👋</h2>
+
+
+<!-- COURSES SECTION -->
+
+<h3 class="section-title">Your Classes</h3>
+
+<div class="course-grid">
+
+<a th:each="cls : ${classes}" th:href="@{/classes}" class="course-card">
+
+<div class="course-header"
+th:style="'background: linear-gradient(135deg,' + ${cls.colorHex} + ', ' + ${cls.colorHex} + 'cc)'">
+
+<h3 class="course-title" th:text="${cls.name}">Course Name</h3>
+
+<p class="course-subtitle" th:text="${cls.section}">Section</p>
+
+</div>
+
+<div class="course-content">
+
+<p>Instructor: <span th:text="${cls.teacher}">Teacher Name</span></p>
+
+</div>
+
+<div class="course-footer">
+
+<button class="icon-btn">⋮</button>
+
+</div>
+
+</a>
+
+</div>
+
+
+<!-- ANNOUNCEMENTS -->
+
+<h3 class="section-title">Recent Announcements</h3>
+
+<div class="stream-container">
+
+<div th:each="ann : ${announcements}" class="announcement-item">
+
+<div class="announcement-header">
+
+<div class="avatar"
+th:style="'background:' + ${ann.colorHex}"
+th:text="${ann.teacherInitials}">
+AJ
+</div>
+
+<div>
+
+<div class="announcement-author"
+th:text="${ann.teacher}">
+Teacher
+</div>
+
+<div class="announcement-date"
+th:text="${ann.date}">
+Date
+</div>
+
+</div>
+
+</div>
+
+<p th:text="${ann.message}">
+Announcement message here
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>
