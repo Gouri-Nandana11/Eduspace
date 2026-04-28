@@ -6,7 +6,17 @@ import com.lms.service.LmsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.lms.model.Teacher;
+import com.lms.model.TeacherFile;
+import com.lms.model.Announcement;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 
 @Controller
 public class LmsController {
@@ -24,9 +34,15 @@ public class LmsController {
     // ── Dashboard ─────────────────────────────────────────────────────────────
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
+        java.util.List<ClassRoom> classes = lmsService.getAllClasses();
+        // Check for teacher notes for each class
+        for (ClassRoom cls : classes) {
+            cls.setHasTeacherNote(lmsService.teacherHasNotes(cls.getTeacher()));
+        }
+
         model.addAttribute("students",      lmsService.getAllStudents());
         model.addAttribute("announcements", lmsService.getAllAnnouncements());
-        model.addAttribute("classes",       lmsService.getAllClasses());
+        model.addAttribute("classes",       classes);
         model.addAttribute("newStudent",    new Student());
         return "dashboard";
     }
@@ -70,7 +86,31 @@ public class LmsController {
     @GetMapping("/announcements")
     public String announcementsPage(Model model) {
         model.addAttribute("announcements", lmsService.getAllAnnouncements());
+        model.addAttribute("newAnnouncement", new Announcement());
+        model.addAttribute("classes", lmsService.getAllClasses());
         return "announcements";
+    }
+
+    @PostMapping("/announcements")
+    public String addAnnouncement(@ModelAttribute Announcement announcement, RedirectAttributes ra) {
+        if (announcement.getMessage() == null || announcement.getMessage().isBlank()) {
+            ra.addFlashAttribute("error", "Message is required.");
+            return "redirect:/announcements";
+        }
+        
+        // Try to find the teacher and class name if only class is selected
+        // In a real app, this would be more robust.
+        lmsService.getAllClasses().stream()
+                .filter(c -> c.getName().equals(announcement.getClassName()))
+                .findFirst()
+                .ifPresent(c -> {
+                    announcement.setTeacher(c.getTeacher());
+                    announcement.setColorHex(c.getColorHex());
+                });
+
+        lmsService.addAnnouncement(announcement);
+        ra.addFlashAttribute("success", "Announcement posted successfully!");
+        return "redirect:/announcements";
     }
 
     // ── Classes / Join page ───────────────────────────────────────────────────
@@ -116,5 +156,60 @@ public class LmsController {
         return lmsService.deleteStudent(id)
             ? org.springframework.http.ResponseEntity.ok("Deleted")
             : org.springframework.http.ResponseEntity.notFound().build();
+    }
+
+    // ── Teacher Handlers ──────────────────────────────────────────────────────
+
+    @GetMapping("/teachers")
+    public String teachersPage(Model model) {
+        model.addAttribute("teachers", lmsService.getAllTeachers());
+        return "teachers";
+    }
+
+    @PostMapping("/teachers/{id}/notes")
+    public String addTeacherNote(@PathVariable int id, @RequestParam String note, RedirectAttributes ra) {
+        lmsService.addNoteToTeacher(id, note);
+        ra.addFlashAttribute("success", "Note added successfully!");
+        return "redirect:/teachers";
+    }
+
+    @PostMapping("/teachers/{id}/upload")
+    public String uploadFile(@PathVariable int id, @RequestParam("file") MultipartFile file, RedirectAttributes ra) {
+        if (file.isEmpty()) {
+            ra.addFlashAttribute("error", "Please select a file to upload.");
+            return "redirect:/teachers";
+        }
+
+        try {
+            String fileName = file.getOriginalFilename();
+            String extension = "";
+            if (fileName != null && fileName.contains(".")) {
+                extension = fileName.substring(fileName.lastIndexOf("."));
+            }
+            String storedName = UUID.randomUUID().toString() + extension;
+            
+            Path uploadPath = Paths.get("uploads/teachers");
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+            
+            Path filePath = uploadPath.resolve(storedName);
+            Files.copy(file.getInputStream(), filePath);
+
+            TeacherFile teacherFile = new TeacherFile(
+                fileName,
+                "/uploads/teachers/" + storedName,
+                file.getContentType(),
+                file.getSize()
+            );
+            
+            lmsService.addFileToTeacher(id, teacherFile);
+            ra.addFlashAttribute("success", "File \"" + fileName + "\" uploaded successfully!");
+            
+        } catch (IOException e) {
+            ra.addFlashAttribute("error", "Failed to upload file: " + e.getMessage());
+        }
+
+        return "redirect:/teachers";
     }
 }

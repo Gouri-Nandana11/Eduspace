@@ -35,7 +35,7 @@ public class Announcement {
     public String getClassName()                  { return className; }
     public void   setClassName(String c)          { this.className = c; }
     public String getTeacher()                    { return teacher; }
-    public void   setTeacher(String t)            { this.teacher = t; }
+    public void   setTeacher(String t)            { this.teacher = t; this.teacherInitials = buildInitials(t); }
     public String getTeacherInitials()            { return teacherInitials; }
     public void   setTeacherInitials(String t)    { this.teacherInitials = t; }
     public String getMessage()                    { return message; }

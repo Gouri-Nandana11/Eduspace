@@ -10,6 +10,7 @@ public class ClassRoom {
     private String colorHex;
     private int    totalStudents;
     private boolean joined;
+    private boolean hasTeacherNote;
 
     public ClassRoom() {}
 
@@ -44,4 +45,6 @@ public class ClassRoom {
     public void    setTotalStudents(int n)         { this.totalStudents = n; }
     public boolean isJoined()                      { return joined; }
     public void    setJoined(boolean j)            { this.joined = j; }
+    public boolean isHasTeacherNote()              { return hasTeacherNote; }
+    public void    setHasTeacherNote(boolean h)    { this.hasTeacherNote = h; }
 }

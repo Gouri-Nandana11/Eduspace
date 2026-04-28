@@ -182,6 +182,7 @@ input, select, textarea { font-family: inherit; }
 .class-card-banner {
   height: 90px; padding: 14px 16px;
   display: flex; flex-direction: column; justify-content: space-between;
+  position: relative;
 }
 .class-card-banner .emoji { font-size: 26px; }
 .class-card-banner .class-card-name { font-weight: 700; font-size: 15px; color: #fff; }
@@ -360,6 +361,16 @@ input, select, textarea { font-family: inherit; }
 .stat-icon { font-size: 28px; }
 .stat-value { font-family: 'DM Serif Display', serif; font-size: 26px; font-weight: 400; color: var(--primary); }
 .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+/* ── Teacher Files ───────────────────────────────────────────────────────── */
+.file-item {
+  transition: all 0.2s ease;
+}
+.file-item:hover {
+  background: var(--blue-light) !important;
+  border-color: var(--primary) !important;
+  transform: translateX(4px);
+}
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 @media (max-width: 768px) {

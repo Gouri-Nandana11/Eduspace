@@ -31,20 +31,65 @@
   <a th:href="@{/students}"      class="sidebar-link"><span class="nav-icon">👥</span> Students</a>
   <a th:href="@{/announcements}" class="sidebar-link active"><span class="nav-icon">📢</span> Announcements</a>
   <a th:href="@{/classes}"       class="sidebar-link"><span class="nav-icon">🏫</span> Classes</a>
+  <a th:href="@{/teachers}"      class="sidebar-link"><span class="nav-icon">🧑‍🏫</span> Teachers</a>
 </aside>
 
 <main class="main">
-
   <div class="page-header">
     <h1>Announcements</h1>
-    <p>Latest updates from all your classes.</p>
+    <p>Stay up to date with the latest updates from your classes.</p>
   </div>
 
-  <!-- Announcement cards -->
+  <!-- Flash messages -->
+  <div th:if="${success}" class="alert alert-success">
+    <span>✅</span> <span th:text="${success}"></span>
+  </div>
+  <div th:if="${error}" class="alert alert-error">
+    <span>❌</span> <span th:text="${error}"></span>
+  </div>
+
+  <!-- Post New Announcement Form -->
+  <div class="form-card" style="margin-bottom: 32px; border-left: 4px solid var(--primary);">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+      <div style="width:36px; height:36px; background:var(--blue-light); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">📣</div>
+      <div>
+        <div style="font-weight:700; font-size:15px;">Post an Announcement</div>
+        <div style="font-size:12px; color:var(--muted);">Share an update with your class</div>
+      </div>
+    </div>
+    <form th:action="@{/announcements}" method="post" th:object="${newAnnouncement}">
+      <div class="form-row" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>Your Name / Teacher</label>
+          <input type="text" th:field="*{teacher}" class="form-control" placeholder="e.g. Dr. Sarah Mitchell" required/>
+        </div>
+        <div class="form-group">
+          <label>Class</label>
+          <select th:field="*{className}" class="form-control" required>
+            <option value="">-- Select a class --</option>
+            <option th:each="cls : ${classes}"
+                    th:value="${cls.name}"
+                    th:text="${cls.name}">Class Name</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Message</label>
+        <textarea th:field="*{message}" class="form-control" placeholder="Write your announcement here..." rows="3" required style="resize:vertical;"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        📣 Post Announcement
+      </button>
+    </form>
+  </div>
+
+  <!-- Announcement Feed -->
+  <div class="section-label">All Announcements</div>
+
   <div th:if="${announcements.empty}"
        style="text-align:center; padding:60px; color:var(--muted);">
     <div style="font-size:48px; margin-bottom:12px;">📢</div>
-    <p>No announcements yet.</p>
+    <p>No announcements yet. Be the first to post one!</p>
   </div>
 
   <div th:each="ann, stat : ${announcements}"

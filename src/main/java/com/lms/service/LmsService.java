@@ -3,8 +3,12 @@ package com.lms.service;
 import com.lms.model.Announcement;
 import com.lms.model.ClassRoom;
 import com.lms.model.Student;
+import com.lms.model.Teacher;
+import com.lms.model.TeacherFile;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +25,7 @@ public class LmsService {
     private final List<Student>      students      = new ArrayList<>();
     private final List<Announcement> announcements = new ArrayList<>();
     private final List<ClassRoom>    classRooms    = new ArrayList<>();
+    private final List<Teacher>      teachers      = new ArrayList<>();
 
     private final AtomicInteger studentIdCounter = new AtomicInteger(6);
 
@@ -28,6 +33,7 @@ public class LmsService {
         seedStudents();
         seedAnnouncements();
         seedClassRooms();
+        seedTeachers();
     }
 
     // ── Seeds ─────────────────────────────────────────────────────────────────
@@ -75,6 +81,14 @@ public class LmsService {
         classRooms.add(new ClassRoom(5, "Biology: Cell Biology", "Dr. Fatima Al-Rashid", "Section D · Grade 11", "BIO-6P1N", "🔬", "#00695C", 26));
     }
 
+    private void seedTeachers() {
+        teachers.add(new Teacher(1, "Dr. Sarah Mitchell",   "Advanced Mathematics",  "sarah.m@eduspace.edu"));
+        teachers.add(new Teacher(2, "Prof. James Okafor",   "Physics: Mechanics",    "james.o@eduspace.edu"));
+        teachers.add(new Teacher(3, "Ms. Priya Nair",       "World Literature",      "priya.n@eduspace.edu"));
+        teachers.add(new Teacher(4, "Mr. Kevin Park",       "Computer Science",      "kevin.p@eduspace.edu"));
+        teachers.add(new Teacher(5, "Dr. Fatima Al-Rashid", "Biology: Cell Biology", "fatima.a@eduspace.edu"));
+    }
+
     // ── Student Operations ────────────────────────────────────────────────────
 
     public List<Student> getAllStudents() { return new ArrayList<>(students); }
@@ -104,6 +118,16 @@ public class LmsService {
 
     public List<Announcement> getAllAnnouncements() { return new ArrayList<>(announcements); }
 
+    public void addAnnouncement(Announcement ann) {
+        ann.setId(announcements.size() + 1);
+        String today = LocalDate.now().format(DateTimeFormatter.ofPattern("MMM d, yyyy"));
+        ann.setDate(today);
+        if (ann.getColorHex() == null || ann.getColorHex().isBlank()) {
+            ann.setColorHex("#1a73e8");
+        }
+        announcements.add(0, ann); // Add to the top
+    }
+
     // ── ClassRoom Operations ──────────────────────────────────────────────────
 
     public List<ClassRoom> getAllClasses() { return new ArrayList<>(classRooms); }
@@ -117,5 +141,27 @@ public class LmsService {
             }
         }
         return null;
+    }
+
+    // ── Teacher Operations ────────────────────────────────────────────────────
+
+    public List<Teacher> getAllTeachers() { return new ArrayList<>(teachers); }
+
+    public Optional<Teacher> getTeacherById(int id) {
+        return teachers.stream().filter(t -> t.getId() == id).findFirst();
+    }
+
+    public void addNoteToTeacher(int teacherId, String note) {
+        getTeacherById(teacherId).ifPresent(t -> t.addNote(note));
+    }
+
+    public void addFileToTeacher(int teacherId, TeacherFile file) {
+        getTeacherById(teacherId).ifPresent(t -> t.getFiles().add(file));
+    }
+
+    public boolean teacherHasNotes(String teacherName) {
+        return teachers.stream()
+                .filter(t -> t.getName().equalsIgnoreCase(teacherName))
+                .anyMatch(t -> !t.getNotes().isEmpty());
     }
 }

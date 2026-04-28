@@ -1,135 +1,95 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>EduSpace LMS Dashboard</title>
-
-<link rel="stylesheet" th:href="@{/css/style.css}">
-
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Dashboard – EduSpace LMS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
 </head>
-
 <body>
 
-<!-- NAVBAR -->
-
-<header class="navbar">
-
-<div class="nav-left">
-
-<div class="menu-icon">☰</div>
-
-<a href="#" class="logo-text">
-🎓 EduSpace
-</a>
-
-</div>
-
-<div class="nav-right">
-
-<a th:href="@{/dashboard}" class="nav-link">Dashboard</a>
-
-<a th:href="@{/students}" class="nav-link">Students</a>
-
-<a th:href="@{/classes}" class="nav-link">Classes</a>
-
-<a th:href="@{/announcements}" class="nav-link">Announcements</a>
-
-</div>
-
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="logo-text">EduSpace</div>
+      <div class="logo-sub">Learning Management</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user">
+    <div class="avatar avatar-sm" style="background:#E65100;">AJ</div>
+    <div>
+      <div class="user-name">Alex Johnson</div>
+      <div class="user-role">Student</div>
+    </div>
+  </div>
 </header>
 
+<aside class="sidebar">
+  <a th:href="@{/dashboard}"     class="sidebar-link active"><span class="nav-icon">⊞</span> Dashboard</a>
+  <a th:href="@{/students}"      class="sidebar-link"><span class="nav-icon">👥</span> Students</a>
+  <a th:href="@{/announcements}" class="sidebar-link"><span class="nav-icon">📢</span> Announcements</a>
+  <a th:href="@{/classes}"       class="sidebar-link"><span class="nav-icon">🏫</span> Classes</a>
+  <a th:href="@{/teachers}"      class="sidebar-link"><span class="nav-icon">🧑‍🏫</span> Teachers</a>
+</aside>
 
-<!-- MAIN CONTAINER -->
+<main class="main">
+  <div class="page-header">
+    <h1>Welcome back, Alex 👋</h1>
+    <p>Here's what's happening in your classes today.</p>
+  </div>
 
-<div class="container">
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-icon">🏫</div>
+      <div>
+        <div class="stat-value" th:text="${classes.size()}">0</div>
+        <div class="stat-label">Enrolled Classes</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📢</div>
+      <div>
+        <div class="stat-value" th:text="${announcements.size()}">0</div>
+        <div class="stat-label">Recent Updates</div>
+      </div>
+    </div>
+  </div>
 
+  <div class="section-label">Your Classes</div>
+  <div class="class-grid">
+    <a th:each="cls : ${classes}" th:href="@{/classes}" class="class-card">
+      <div class="class-card-banner" th:style="'background: linear-gradient(135deg,' + ${cls.colorHex} + ', ' + ${cls.colorHex} + 'cc)'">
+        <div class="emoji" th:text="${cls.emoji}"></div>
+        <div>
+          <div class="class-card-name" th:text="${cls.name}">Class Name</div>
+          <div class="class-card-section" th:text="${cls.section}">Section</div>
+        </div>
+        <div th:if="${cls.hasTeacherNote}" style="position:absolute; top:12px; right:12px; background:rgba(255,255,255,0.9); color:#1a73e8; padding:4px 8px; border-radius:12px; font-size:10px; font-weight:700; display:flex; align-items:center; gap:4px; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+          <span>📝</span> Note Added
+        </div>
+      </div>
+      <div class="class-card-footer">
+        <div class="avatar avatar-sm" th:style="'background:' + ${cls.colorHex}" th:text="${cls.teacher.substring(0,1)}">T</div>
+        <div class="teacher-name" th:text="${cls.teacher}">Teacher Name</div>
+      </div>
+    </a>
+  </div>
 
-<!-- GREETING -->
-
-<h2 class="section-title">Welcome back, Alex 👋</h2>
-
-
-<!-- COURSES SECTION -->
-
-<h3 class="section-title">Your Classes</h3>
-
-<div class="course-grid">
-
-<a th:each="cls : ${classes}" th:href="@{/classes}" class="course-card">
-
-<div class="course-header"
-th:style="'background: linear-gradient(135deg,' + ${cls.colorHex} + ', ' + ${cls.colorHex} + 'cc)'">
-
-<h3 class="course-title" th:text="${cls.name}">Course Name</h3>
-
-<p class="course-subtitle" th:text="${cls.section}">Section</p>
-
-</div>
-
-<div class="course-content">
-
-<p>Instructor: <span th:text="${cls.teacher}">Teacher Name</span></p>
-
-</div>
-
-<div class="course-footer">
-
-<button class="icon-btn">⋮</button>
-
-</div>
-
-</a>
-
-</div>
-
-
-<!-- ANNOUNCEMENTS -->
-
-<h3 class="section-title">Recent Announcements</h3>
-
-<div class="stream-container">
-
-<div th:each="ann : ${announcements}" class="announcement-item">
-
-<div class="announcement-header">
-
-<div class="avatar"
-th:style="'background:' + ${ann.colorHex}"
-th:text="${ann.teacherInitials}">
-AJ
-</div>
-
-<div>
-
-<div class="announcement-author"
-th:text="${ann.teacher}">
-Teacher
-</div>
-
-<div class="announcement-date"
-th:text="${ann.date}">
-Date
-</div>
-
-</div>
-
-</div>
-
-<p th:text="${ann.message}">
-Announcement message here
-</p>
-
-</div>
-
-</div>
-
-</div>
-
+  <div class="section-label">Latest Announcements</div>
+  <div class="stream-container">
+    <div th:each="ann : ${announcements}" class="announcement-item" th:style="'border-left-color:' + ${ann.colorHex}">
+      <div class="announcement-header">
+        <div class="avatar avatar-md" th:style="'background:' + ${ann.colorHex}" th:text="${ann.teacherInitials}">AJ</div>
+        <div class="announcement-meta">
+          <div class="announcement-author" th:text="${ann.teacher}">Teacher</div>
+          <div class="announcement-date" th:text="${ann.date}">Date</div>
+        </div>
+      </div>
+      <div class="announcement-body" th:text="${ann.message}">Announcement message here</div>
+    </div>
+  </div>
+</main>
 </body>
-
 </html>

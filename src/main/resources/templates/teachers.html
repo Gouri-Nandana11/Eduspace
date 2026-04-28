@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Teachers – EduSpace LMS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="logo-text">EduSpace</div>
+      <div class="logo-sub">Learning Management</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user">
+    <div class="avatar avatar-sm" style="background:#E65100;">AJ</div>
+    <div>
+      <div class="user-name">Alex Johnson</div>
+      <div class="user-role">Student</div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <a th:href="@{/dashboard}" class="sidebar-link"><span class="nav-icon">⊞</span> Dashboard</a>
+  <a th:href="@{/students}" class="sidebar-link"><span class="nav-icon">👥</span> Students</a>
+  <a th:href="@{/announcements}" class="sidebar-link"><span class="nav-icon">📢</span> Announcements</a>
+  <a th:href="@{/classes}" class="sidebar-link"><span class="nav-icon">🏫</span> Classes</a>
+  <a th:href="@{/teachers}" class="sidebar-link active"><span class="nav-icon">🧑‍🏫</span> Teachers</a>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>Teachers</h1>
+    <p>View your instructors and add private notes for each teacher.</p>
+  </div>
+
+  <div th:if="${success}" class="announcement-item">
+    <strong>Success:</strong> <span th:text="${success}"></span>
+  </div>
+  <div th:if="${error}" class="announcement-item">
+    <strong>Error:</strong> <span th:text="${error}"></span>
+  </div>
+
+  <div th:each="teacher : ${teachers}" class="form-card" style="margin-bottom:20px;">
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+      <div class="avatar avatar-md" th:style="'background: linear-gradient(135deg, #1a73e8, #1a73e8cc)'" th:text="${teacher.avatarInitials}">TM</div>
+      <div>
+        <h2 style="margin:0;" th:text="${teacher.name}">Teacher Name</h2>
+        <div style="color:var(--muted); font-size:13px; margin-top:4px;" th:text="${teacher.subject}">Subject</div>
+        <div style="color:var(--muted); font-size:12px; margin-top:2px;" th:text="${teacher.email}">email@example.com</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+      <!-- Notes Section -->
+      <div>
+        <div style="font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span>📝</span> Private Notes
+        </div>
+        <div th:if="${teacher.notes.empty}" style="color:var(--muted); font-size:14px; padding:12px; background:#f8f9fa; border-radius:8px;">No notes yet for this teacher.</div>
+        <ul th:if="${!teacher.notes.empty}" style="padding-left:0; list-style:none; margin:0;">
+          <li th:each="note : ${teacher.notes}" style="padding:10px; background:#f8f9fa; border-radius:8px; margin-bottom:8px; font-size:14px; border-left:4px solid #1a73e8;" th:text="${note}">Teacher note</li>
+        </ul>
+        
+        <form th:action="@{/teachers/{id}/notes(id=${teacher.id})}" method="post" style="margin-top:16px;">
+          <div class="form-group">
+            <textarea name="note" class="form-control" placeholder="Write a note..." rows="2" required style="font-size:14px;"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size:13px;">Save Note</button>
+        </form>
+      </div>
+
+      <!-- Files Section -->
+      <div>
+        <div style="font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+          <span>📁</span> Shared Materials
+        </div>
+        <div th:if="${teacher.files.empty}" style="color:var(--muted); font-size:14px; padding:12px; background:#f8f9fa; border-radius:8px;">No files uploaded yet.</div>
+        <div th:if="${!teacher.files.empty}" style="display:flex; flex-direction:column; gap:8px;">
+          <div th:each="file : ${teacher.files}" class="file-item" style="display:flex; align-items:center; justify-content:space-between; padding:10px; background:#fff; border:1px solid #eee; border-radius:8px; transition:all 0.2s hover; cursor:pointer;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="font-size:20px;">📄</div>
+              <div>
+                <div style="font-weight:600; font-size:14px;" th:text="${file.name}">filename.pdf</div>
+                <div style="font-size:11px; color:var(--muted);" th:text="${file.formattedSize}">1.2 MB</div>
+              </div>
+            </div>
+            <a th:href="${file.url}" target="_blank" class="btn-outline" style="padding:4px 10px; font-size:12px; text-decoration:none;">Download</a>
+          </div>
+        </div>
+
+        <form th:action="@{/teachers/{id}/upload(id=${teacher.id})}" method="post" enctype="multipart/form-data" style="margin-top:16px; padding:16px; border:2px dashed #e0e0e0; border-radius:12px; background:#fafafa; text-align:center;">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label th:for="'file-' + ${teacher.id}" style="cursor:pointer; color:#1a73e8; font-weight:600; font-size:14px;">
+              Click to choose a file
+              <input type="file" name="file" th:id="'file-' + ${teacher.id}" style="display:none;" onchange="this.form.submit()" required/>
+            </label>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">PDF, DOC, JPG or ZIP (Max 10MB)</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
